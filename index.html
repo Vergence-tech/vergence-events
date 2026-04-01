@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vergence — Events 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@100;200;300;400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a08;
+    --surface: #111110;
+    --border: #232320;
+    --text: #e8e6df;
+    --muted: #5a5850;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .shell {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 48px 56px 80px;
+  }
+
+  .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+
+  .page-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(28px, 3.8vw, 46px);
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    color: #b8b5ac;
+    margin-bottom: 10px;
+  }
+
+  .page-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .header-right { display: flex; align-items: center; gap: 16px; padding-top: 4px; }
+
+  .reg-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 20px;
+    text-align: center;
+    min-width: 100px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .reg-badge:hover { border-color: #555; }
+
+  .reg-count { font-family: 'DM Sans', sans-serif; font-size: 28px; font-weight: 200; line-height: 1; display: block; letter-spacing: -0.02em; }
+  .reg-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+    display: block;
+  }
+
+  .btn-add {
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    padding: 14px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-weight: 500;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  .btn-add:hover { opacity: 0.85; }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 40px; align-items: center; }
+  .filter-divider { width: 1px; height: 28px; background: var(--border); margin: 0 4px; }
+
+  .filter-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .filter-btn:hover { color: var(--text); border-color: #444; }
+  .filter-btn.active { border-color: var(--text); color: var(--text); background: rgba(255,255,255,0.04); }
+  .filter-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  .section { margin-bottom: 52px; }
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .section-line { width: 28px; height: 2px; border-radius: 1px; }
+  .section-title { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text); }
+  .section-count { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+
+  .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+
+  .event-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 22px 24px 20px;
+    position: relative;
+    transition: border-color 0.2s, transform 0.15s;
+    cursor: default;
+  }
+  .event-card:hover { border-color: #353530; transform: translateY(-1px); }
+
+  .card-meta { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .card-type { display: flex; align-items: center; gap: 6px; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.1em; }
+  .type-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .card-countdown { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+  .card-date { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px; }
+  .card-title { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; line-height: 1.2; }
+  .card-location { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+  .card-attendees { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .avatars { display: flex; }
+  .avatar {
+    width: 26px; height: 26px; border-radius: 50%; background: #2a2a26;
+    border: 1.5px solid var(--bg); font-family: 'DM Mono', monospace; font-size: 8px;
+    color: var(--muted); display: flex; align-items: center; justify-content: center;
+    margin-left: -6px; font-weight: 500;
+  }
+  .avatar:first-child { margin-left: 0; }
+  .attending-count { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+
+  .card-actions { display: flex; gap: 8px; align-items: center; }
+  .btn-signup {
+    flex: 1; padding: 11px 0; border-radius: 5px; border: none;
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase; cursor: pointer; font-weight: 500; transition: opacity 0.2s;
+  }
+  .btn-signup:hover { opacity: 0.8; }
+
+  .btn-invite-card {
+    padding: 11px 14px; border-radius: 5px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  .btn-invite-card:hover { border-color: #93c5fd; color: #93c5fd; }
+
+  .card-edit-actions { position: absolute; top: 14px; right: 14px; display: none; gap: 6px; }
+  .event-card:hover .card-edit-actions { display: flex; }
+
+  .btn-icon {
+    width: 28px; height: 28px; border-radius: 4px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--muted); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 13px; transition: all 0.15s;
+  }
+  .btn-icon:hover { border-color: #555; color: var(--text); }
+  .btn-icon.delete:hover { border-color: #7f1d1d; color: #f87171; }
+
+  footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 40px; border-top: 1px solid var(--border); margin-top: 20px;
+  }
+  .footer-left, .footer-right {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase;
+  }
+
+  /* MODALS */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+    z-index: 100; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: #111110; border: 1px solid #2a2a26; border-radius: 10px;
+    width: 520px; max-width: 95vw; max-height: 90vh; overflow-y: auto;
+    padding: 36px 40px; position: relative;
+  }
+
+  .modal-title { font-size: 22px; font-weight: 700; margin-bottom: 28px; letter-spacing: -0.01em; }
+  .modal-close {
+    position: absolute; top: 20px; right: 20px; width: 32px; height: 32px;
+    border-radius: 4px; border: 1px solid var(--border); background: transparent;
+    color: var(--muted); cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+  }
+  .modal-close:hover { color: var(--text); border-color: #444; }
+
+  .form-group { margin-bottom: 18px; }
+  .form-label {
+    display: block; font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+  }
+  .form-input, .form-select {
+    width: 100%; padding: 11px 14px; background: #0e0e0c; border: 1px solid var(--border);
+    border-radius: 5px; color: var(--text); font-family: 'DM Mono', monospace;
+    font-size: 13px; outline: none; transition: border-color 0.15s; appearance: none;
+  }
+  .form-input:focus, .form-select:focus { border-color: #555; }
+  .form-select option { background: #111110; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 28px; }
+  .btn-primary {
+    flex: 1; padding: 13px; background: var(--text); color: var(--bg); border: none;
+    border-radius: 5px; font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; font-weight: 500; transition: opacity 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-secondary {
+    padding: 13px 20px; background: transparent; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 5px; font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: all 0.15s;
+  }
+  .btn-secondary:hover { color: var(--text); border-color: #444; }
+
+  .empty { padding: 40px 0; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 0.1em; }
+
+  /* INVITE */
+  .invite-tag {
+    display: inline-flex; align-items: center; gap: 6px; background: #1a1a18;
+    border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px;
+    font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text); margin: 3px;
+  }
+  .invite-tag button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12px; padding: 0; line-height: 1; }
+  .invite-tag button:hover { color: #f87171; }
+
+  .tag-input-area {
+    min-height: 80px; padding: 8px; background: #0e0e0c; border: 1px solid var(--border);
+    border-radius: 5px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2px; cursor: text;
+  }
+  .tag-input-area:focus-within { border-color: #555; }
+  .tag-input-area input {
+    background: none; border: none; outline: none; color: var(--text);
+    font-family: 'DM Mono', monospace; font-size: 13px; min-width: 200px; flex: 1; padding: 4px;
+  }
+
+  .invite-status { font-family: 'DM Mono', monospace; font-size: 11px; margin-top: 12px; min-height: 18px; letter-spacing: 0.08em; }
+  .invite-status.success { color: #4ade80; }
+  .invite-status.error   { color: #f87171; }
+
+  /* REGISTRATIONS LIST */
+  .reg-list-event {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .reg-list-event-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #0e0e0c;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .reg-list-event-header:hover { background: #151513; }
+  .reg-list-event-title { font-size: 14px; font-weight: 600; }
+  .reg-list-event-meta { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 2px; letter-spacing: 0.1em; }
+  .reg-list-count {
+    font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px; padding: 3px 10px; white-space: nowrap;
+  }
+  .reg-list-entries { padding: 0 16px; }
+  .reg-entry {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .reg-entry:last-child { border-bottom: none; }
+  .reg-entry-name { font-size: 14px; font-weight: 500; }
+  .reg-entry-detail { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .reg-entry-time { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .reg-empty { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); padding: 16px 0; letter-spacing: 0.1em; }
+
+  .reg-search {
+    width: 100%; padding: 10px 14px; background: #0e0e0c; border: 1px solid var(--border);
+    border-radius: 5px; color: var(--text); font-family: 'DM Mono', monospace;
+    font-size: 12px; outline: none; margin-bottom: 20px; transition: border-color 0.15s;
+  }
+  .reg-search:focus { border-color: #555; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:36px;">
+    <div>
+      <div class="logo">
+        <svg width="130" height="51" style="display:block;" viewBox="0 0 360 140" fill="none" id="svg726639236_9230">
+<mask id="svg726639236_9230_path-1-inside-1_163_10537" fill="white"><path d="M0 20C0 8.9543 8.95431 0 20 0H340C351.046 0 360 8.95431 360 20V120C360 131.046 351.046 140 340 140H20C8.95431 140 0 131.046 0 120V20Z"></path></mask>
+<path d="M0 20C0 8.9543 8.95431 0 20 0H340C351.046 0 360 8.95431 360 20V120C360 131.046 351.046 140 340 140H20C8.95431 140 0 131.046 0 120V20Z" fill="black"></path>
+<path d="M100.274 39.3347C95.646 39.3347 91.882 43.0474 91.882 47.6122C91.882 47.6122 91.8791 84.0959 91.875 84.1693L108.666 58.4113V47.6122C108.666 43.0474 104.902 39.3347 100.274 39.3347Z" fill="#E3E3E3"></path>
+<path d="M49.8835 56.8068H59.6458L49.219 40.2517H40.439C35.8109 40.2517 32.0469 43.9658 32.0469 48.532C32.0469 53.0983 35.8109 56.8096 40.439 56.8096H49.8835V56.8068Z" fill="#E3E3E3"></path>
+<path d="M81.698 88.9381C80.5602 88.9381 79.5209 88.3696 78.9179 87.4163L62.7109 61.6907V95.629C62.7109 100.194 66.475 103.907 71.1031 103.907H79.0345L88.7914 88.9405L81.698 88.9364V88.9381Z" fill="#E3E3E3"></path>
+<path d="M154.449 78.2283L145.991 57.2252C145.864 56.9679 145.991 56.7964 146.252 56.7964H149.68C149.898 56.7964 150.071 56.8822 150.155 57.0966L157.011 75.2363H157.185L164.078 57.0966C164.121 56.8822 164.339 56.7964 164.513 56.7964H167.81C168.071 56.7964 168.198 56.9679 168.071 57.2252L159.613 78.2315C159.526 78.446 159.396 78.5317 159.178 78.5317H154.884C154.67 78.5317 154.54 78.446 154.449 78.2315V78.2283Z" fill="#E3E3E3"></path>
+<path d="M169.66 67.7051C169.66 60.9031 173.911 56.5818 180.547 56.5818C186.703 56.5818 190.476 60.7745 190.476 67.6623V68.6486C190.476 68.863 190.346 68.9916 190.132 68.9916H173.821C174.125 73.0557 176.513 75.4934 180.547 75.4934C183.667 75.4934 185.707 74.2531 186.403 72.198C186.446 71.944 186.576 71.8978 186.794 71.8978H190.004C190.265 71.8978 190.396 71.9836 190.349 72.198C189.526 76.0905 185.971 78.7427 180.55 78.7427C173.915 78.7427 169.66 74.4213 169.66 67.7051ZM186.576 66.0789C186.362 62.1006 184.105 59.8343 180.55 59.8343C176.56 59.8343 174.215 62.0577 173.824 66.0789H186.576Z" fill="#E3E3E3"></path>
+<path d="M194.723 78.1425V62.0579C194.723 58.6371 196.589 56.7964 200.06 56.7964H206.609C206.826 56.7964 207 56.9251 207 57.1791V59.8312C207 60.0457 206.826 60.1743 206.609 60.1743H198.756V78.1425C198.756 78.3998 198.629 78.5284 198.411 78.5284H195.114C194.853 78.5284 194.723 78.3998 194.723 78.1425Z" fill="#E3E3E3"></path>
+<path d="M213.538 86.2705V83.8326C213.538 83.6182 213.712 83.4927 213.93 83.4927H226.725V74.7215H226.552C224.986 77.2451 222.214 78.7427 219.134 78.7427C213.237 78.7427 209.418 74.3785 209.418 67.6193C209.418 60.8603 213.234 56.5818 219.13 56.5818C222.341 56.5818 225.247 58.0794 226.722 60.5601H226.896V57.1822C226.896 56.9249 227.026 56.7995 227.287 56.7995H230.411C230.625 56.7995 230.755 56.9282 230.755 57.1822V81.5665C230.755 84.8617 228.933 86.6594 225.595 86.6594H213.926C213.709 86.6594 213.535 86.531 213.535 86.2737L213.538 86.2705ZM220.217 75.4901C224.294 75.4901 226.896 72.452 226.896 67.6193C226.896 62.7867 224.337 59.8343 220.217 59.8343C216.097 59.8343 213.538 62.7867 213.538 67.6193C213.538 72.452 216.097 75.4901 220.217 75.4901Z" fill="#E3E3E3"></path>
+<path d="M235.172 67.7051C235.172 60.9031 239.423 56.5818 246.061 56.5818C252.218 56.5818 255.991 60.7745 255.991 67.6623V68.6486C255.991 68.863 255.861 68.9916 255.646 68.9916H239.336C239.64 73.0557 242.028 75.4934 246.061 75.4934C249.182 75.4934 251.222 74.2531 251.917 72.198C251.961 71.944 252.091 71.8978 252.309 71.8978H255.519C255.78 71.8978 255.911 71.9836 255.864 72.198C255.041 76.0905 251.486 78.7427 246.065 78.7427C239.43 78.7427 235.175 74.4213 235.175 67.7051H235.172ZM252.085 66.0789C251.871 62.1006 249.613 59.8343 246.058 59.8343C242.068 59.8343 239.724 62.0577 239.332 66.0789H252.085Z" fill="#E3E3E3"></path>
+<path d="M260.406 78.1424V57.1823C260.406 56.925 260.537 56.7996 260.794 56.7996H263.918C264.135 56.7996 264.263 56.9283 264.263 57.1823V60.392H264.44C265.958 57.9113 268.426 56.5852 271.553 56.5852C276.63 56.5852 279.359 59.8806 279.359 66.2109V78.1457C279.359 78.403 279.229 78.5317 279.015 78.5317H275.717C275.499 78.5317 275.326 78.403 275.326 78.1457V66.2076C275.326 61.9292 273.633 59.9631 269.991 59.9631C266.349 59.9631 264.44 62.0578 264.44 66.2076V78.1424C264.44 78.3997 264.309 78.5284 264.092 78.5284H260.794C260.537 78.5284 260.406 78.3997 260.406 78.1424Z" fill="#E3E3E3"></path>
+<path d="M283.335 67.7051C283.335 61.0747 287.717 56.5818 294.265 56.5818C299.426 56.5818 303.114 59.4484 303.85 63.7269C303.894 63.9809 303.676 64.1095 303.459 64.1095H300.291C300.034 64.1095 299.947 64.0237 299.857 63.7664C299.251 61.1143 297.258 59.8311 294.262 59.8311C289.967 59.8311 287.453 62.8692 287.453 67.7018C287.453 72.5345 290.011 75.4868 294.262 75.4868C297.382 75.4868 299.292 74.2465 300.074 71.5514C300.118 71.2941 300.248 71.2084 300.466 71.2084H303.676C303.89 71.2084 304.067 71.2941 304.02 71.5514C303.241 75.8728 299.596 78.7394 294.262 78.7394C287.626 78.7394 283.332 74.418 283.332 67.7018L283.335 67.7051Z" fill="#E3E3E3"></path>
+<path d="M307.137 67.7051C307.137 60.9031 311.387 56.5818 318.026 56.5818C324.183 56.5818 327.956 60.7745 327.956 67.6623V68.6486C327.956 68.863 327.826 68.9916 327.612 68.9916H311.301C311.605 73.0557 313.993 75.4934 318.026 75.4934C321.147 75.4934 323.187 74.2531 323.883 72.198C323.926 71.944 324.056 71.8978 324.274 71.8978H327.484C327.745 71.8978 327.876 71.9836 327.829 72.198C327.006 76.0905 323.451 78.7427 318.03 78.7427C311.394 78.7427 307.14 74.4213 307.14 67.7051H307.137ZM324.053 66.0789C323.839 62.1006 321.581 59.8343 318.026 59.8343C314.037 59.8343 311.692 62.0577 311.301 66.0789H324.053Z" fill="#E3E3E3"></path>
+<defs><clipPath id="svg726639236_9230_paint0_angular_163_10537_clip_path"><path d="M20 0V0.5H340V0V-0.5H20V0ZM360 20H359.5V120H360H360.5V20H360ZM340 140V139.5H20V140V140.5H340V140ZM0 120H0.5V20H0H-0.5V120H0ZM20 140V139.5C9.23046 139.5 0.5 130.77 0.5 120H0H-0.5C-0.5 131.322 8.67817 140.5 20 140.5V140ZM360 120H359.5C359.5 130.77 350.77 139.5 340 139.5V140V140.5C351.322 140.5 360.5 131.322 360.5 120H360ZM340 0V0.5C350.77 0.5 359.5 9.23045 359.5 20H360H360.5C360.5 8.67816 351.322 -0.5 340 -0.5V0ZM20 0V-0.5C8.67816 -0.5 -0.5 8.67816 -0.5 20H0H0.5C0.5 9.23045 9.23045 0.5 20 0.5V0Z" mask="url(#svg726639236_9230_path-1-inside-1_163_10537)"></path></clipPath></defs>
+</svg>
+      </div>
+      <h1 class="page-title">Events 2026</h1>
+      <p class="page-sub">Sign up for upcoming events</p>
+    </div>
+    <div class="header-right">
+      <div class="live-clock" style="text-align:right;margin-right:4px;">
+        <div id="clockTime" style="font-family:'DM Mono',monospace;font-size:22px;font-weight:300;color:var(--text);letter-spacing:0.05em;line-height:1;"></div>
+        <div id="clockDate" style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.18em;text-transform:uppercase;margin-top:4px;"></div>
+      </div>
+      <div class="reg-badge" onclick="openRegistrations()" title="Se alle påmeldinger">
+        <span class="reg-count" id="regCount">0</span>
+        <span class="reg-label">Registrations</span>
+      </div>
+      <button class="btn-add" onclick="openModal()">+ New Event</button>
+    </div>
+  </div>
+
+  <div class="filters" id="filters"></div>
+  <div id="eventSections"></div>
+
+  <footer>
+    <div class="footer-left">Event Manager &nbsp;·&nbsp; Lise Breder Wahl</div>
+    <div class="footer-right">Vergence &nbsp;·&nbsp; AI Operating Platform</div>
+  </footer>
+</div>
+
+<!-- NEW/EDIT EVENT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2 class="modal-title" id="modalTitle">New Event</h2>
+    <div class="form-group">
+      <label class="form-label">Event Title</label>
+      <input class="form-input" id="f_title" placeholder="E.g. Summer Summit 2026">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" id="f_date" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Portfolio</label>
+        <select class="form-select" id="f_portfolio">
+          <option value="VERGENCE">Vergence</option>
+          <option value="STAFFER">Staffer</option>
+          <option value="MARKETER.COM">Marketer.com</option>
+          <option value="NEWBUILDS">Newbuilds</option>
+          <option value="HOMEKEY">Homekey</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Location</label>
+        <input class="form-input" id="f_location" placeholder="E.g. Oslo, Online">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Spots</label>
+        <input class="form-input" id="f_spots" type="number" placeholder="100">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-select" id="f_type">
+          <option value="Learning">Learning</option>
+          <option value="Social">Social</option>
+          <option value="Product Launch">Product Launch</option>
+          <option value="Customer">Customer</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Attending</label>
+        <input class="form-input" id="f_attending" type="number" placeholder="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Kontakt-e-post</label>
+      <input class="form-input" id="f_contactEmail" placeholder="events@vergence.com" type="email">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveEvent()">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTRATIONS MODAL -->
+<div class="modal-overlay" id="regOverlay">
+  <div class="modal" style="width:660px;max-width:95vw;">
+    <button class="modal-close" onclick="closeRegistrations()">✕</button>
+    <h2 class="modal-title">Påmeldinger</h2>
+    <input class="reg-search" id="regSearch" placeholder="Søk etter navn, e-post eller event…" oninput="renderRegistrationsList()">
+    <div id="regListContent"></div>
+  </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal-overlay" id="signupOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeSignup()">✕</button>
+    <h2 class="modal-title" id="signupEventTitle">Sign Up</h2>
+    <p style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.1em;margin-bottom:24px;" id="signupEventMeta"></p>
+    <div class="form-group">
+      <label class="form-label">Fullt navn</label>
+      <input class="form-input" id="su_name" placeholder="Ditt navn">
+    </div>
+    <div class="form-group">
+      <label class="form-label">E-post</label>
+      <input class="form-input" id="su_email" type="email" placeholder="din@epost.no">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Bedrift</label>
+      <input class="form-input" id="su_company" placeholder="Din bedrift">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Kommentar <span style="opacity:0.4">(valgfritt)</span></label>
+      <input class="form-input" id="su_comment" placeholder="Spørsmål eller merknader?">
+    </div>
+    <div id="signupStatus" style="display:none;font-family:'DM Mono',monospace;font-size:11px;padding:12px;border-radius:5px;margin-bottom:16px;"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeSignup()">Avbryt</button>
+      <button class="btn-primary" id="signupSubmitBtn" onclick="submitSignup()">Meld meg på</button>
+    </div>
+  </div>
+</div>
+
+<!-- INVITE MODAL -->
+<div class="modal-overlay" id="inviteOverlay">
+  <div class="modal" style="max-width:560px;">
+    <button class="modal-close" onclick="closeInviteModal()">✕</button>
+    <h2 class="modal-title">✉ Inviter til event</h2>
+    <div style="background:#0e0e0c;border:1px solid var(--border);border-radius:6px;padding:14px 16px;margin-bottom:24px;">
+      <div id="inviteEventName" style="font-size:16px;font-weight:600;margin-bottom:4px;"></div>
+      <div id="inviteEventMeta" style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.1em;"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mottakere — skriv e-post og trykk Enter</label>
+      <div class="tag-input-area" id="tagArea" onclick="document.getElementById('emailInput').focus()">
+        <input type="text" id="emailInput" placeholder="navn@bedrift.no" onkeydown="handleEmailInput(event)" oninput="updateSendCount()">
+      </div>
+      <div id="recipientCount" style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:6px;letter-spacing:0.1em;"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Personlig melding (valgfritt)</label>
+      <textarea class="form-input" id="inviteMessage" rows="3" placeholder="Hei! Vi håper du kan bli med på..." style="resize:vertical;line-height:1.5;"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Din e-post (svar-til adresse)</label>
+      <input class="form-input" id="inviteSender" placeholder="ditt.navn@vergence.com">
+    </div>
+    <div id="inviteStatus" class="invite-status"></div>
+    <div class="modal-actions" style="margin-top:20px;">
+      <button class="btn-secondary" onclick="closeInviteModal()">Avbryt</button>
+      <button class="btn-primary" onclick="sendInviteEmails()">Send invitasjoner</button>
+    </div>
+    <p style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:14px;letter-spacing:0.08em;line-height:1.6;">
+      Åpner e-postklienten din med ferdig utfylte invitasjoner. Én e-post per mottaker med direkte lenke til påmeldingsskjema.
+    </p>
+  </div>
+</div>
+
+<!-- INFO MODAL -->
+<div class="modal-overlay" id="infoOverlay">
+  <div class="modal" style="width:520px;">
+    <button class="modal-close" onclick="closeInfoModal()">✕</button>
+    <h2 class="modal-title" id="infoModalTitle">Info</h2>
+    <p id="infoModalMeta" style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.1em;margin-bottom:20px;"></p>
+    <div class="form-group">
+      <label class="form-label">Viktig informasjon om eventet</label>
+      <textarea class="form-input" id="infoModalText" rows="8"
+        placeholder="Tidspunkt, dresscode, parkering, praktisk info…"
+        style="resize:vertical;line-height:1.7;font-size:13px;"
+        oninput="saveInfoFromModal()"></textarea>
+    </div>
+    <div class="modal-actions" style="margin-top:8px;">
+      <button class="btn-primary" onclick="closeInfoModal()">Ferdig</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const PORTFOLIOS = ['VERGENCE','STAFFER','MARKETER.COM','NEWBUILDS','HOMEKEY'];
+const TYPES = ['Social','Product Launch','Customer','Learning'];
+
+const PORTFOLIO_COLORS = {
+  'VERGENCE':     { accent: '#c8d4c0', signup: '#d4dfc9', text: '#111' },
+  'STAFFER':      { accent: '#4ade80', signup: '#d4dfc9', text: '#111' },
+  'MARKETER.COM': { accent: '#93c5fd', signup: '#bfdbfe', text: '#1e3a5f' },
+  'NEWBUILDS':    { accent: '#f9a8d4', signup: '#fbcfe8', text: '#4a0e2b' },
+  'HOMEKEY':      { accent: '#fcd34d', signup: '#fde68a', text: '#431407' },
+};
+
+const TYPE_COLORS = {
+  'Social': '#f9a8d4',
+  'Product Launch': '#6ee7b7',
+  'Customer': '#fcd34d',
+  'Learning': '#93c5fd',
+};
+
+let events = [
+  { id:13, portfolio:'VERGENCE',     title:'The Science of Winning Teams',    date:'2026-01-15', location:'Staffer.ai',             spots:0, type:'Customer', attending:0, avatars:['ST'] },
+  { id:14, portfolio:'VERGENCE',     title:'Afternoon Tea with Tea',          date:'2026-01-29', location:'Workshop',               spots:0, type:'Learning', attending:0, avatars:['AT'] },
+  { id:15, portfolio:'VERGENCE',     title:'Social Gathering — Beer & Pizza', date:'2026-01-30', location:'Vergence HQ',            spots:0, type:'Social',   attending:0, avatars:['VH'] },
+  { id:16, portfolio:'VERGENCE',     title:'Snapchat',                        date:'2026-02-06', location:'External',               spots:0, type:'Customer', attending:0, avatars:['SN'] },
+  { id:17, portfolio:'STAFFER',      title:'Designer Internal Recruitment',   date:'2026-02-12', location:'Vergence HQ',            spots:0, type:'Learning', attending:0, avatars:['HR'] },
+  { id:18, portfolio:'VERGENCE',     title:'Social Gathering — Beer & Pizza', date:'2026-02-27', location:'Vergence HQ',            spots:0, type:'Social',   attending:0, avatars:['VH'] },
+  { id:19, portfolio:'VERGENCE',     title:'Vergence Capital Markets Day',    date:'2026-03-05', location:'Vergence HQ',            spots:0, type:'Customer', attending:0, avatars:['CM'] },
+  { id:20, portfolio:'VERGENCE',     title:'Kick-off — Cabin Trip Sjusjøen', date:'2026-03-16', location:'Sjusjøen',               spots:0, type:'Social',   attending:0, avatars:['VH'] },
+  { id:21, portfolio:'VERGENCE',     title:'Social Gathering — Easter Edition',date:'2026-03-27', location:'Vergence HQ',          spots:0, type:'Social',   attending:0, avatars:['VH'] },
+  { id:22, portfolio:'VERGENCE',     title:'Welcome Home — Team Canada',      date:'2026-04-05', location:'Vergence HQ',            spots:0, type:'Social',   attending:0, avatars:['CA'] },
+  { id:23, portfolio:'NEWBUILDS',    title:'Eidendom.no Event',               date:'2026-04-09', location:'Oslo',                   spots:0, type:'Customer', attending:0, avatars:['EI'] },
+  { id:24, portfolio:'NEWBUILDS',    title:'New Builds Workshop',             date:'2026-04-15', location:'Vergence HQ',            spots:0, type:'Learning', attending:0, avatars:['NB'] },
+  { id:25, portfolio:'VERGENCE',     title:'Social Gathering — Beer & Pizza', date:'2026-04-24', location:'Vergence HQ',            spots:0, type:'Social',   attending:0, avatars:['VH'] },
+  { id:26, portfolio:'NEWBUILDS',    title:'NewBuilds Roadshow',              date:'2026-05-07', location:'Oslo',                   spots:0, type:'Customer', attending:0, avatars:['NB'] },
+  { id:27, portfolio:'VERGENCE',     title:'Holmenkollstafetten',             date:'2026-05-09', location:'Holmenkollen',           spots:0, type:'Social',   attending:0, avatars:['HK'] },
+  { id:28, portfolio:'MARKETER.COM', title:'Manta Event',                     date:'2026-05-28', location:'Oslo',                   spots:0, type:'Customer', attending:0, avatars:['MA'] },
+  { id:29, portfolio:'VERGENCE',     title:'Social Gathering — BBQ Rooftop', date:'2026-05-29', location:'Vergence HQ Rooftop',    spots:0, type:'Social',   attending:0, avatars:['VH'] },
+  { id:30, portfolio:'VERGENCE',     title:'Vergence Studio x Patriksson',   date:'2026-05-31', location:'TBD',                    spots:0, type:'Customer', attending:0, avatars:['VP'] },
+  { id:31, portfolio:'VERGENCE',     title:'Capital Markets Day',             date:'2026-06-03', location:'Oslo',                   spots:0, type:'Customer', attending:0, avatars:['CM'] },
+  { id:32, portfolio:'VERGENCE',     title:'Clojure Days',                    date:'2026-06-08', location:'Vergence HQ',            spots:0, type:'Learning', attending:0, avatars:['CL'] },
+  { id:33, portfolio:'MARKETER.COM', title:'Summer Party — Marketer turns 10!',date:'2026-06-12', location:'Vergence HQ',          spots:0, type:'Social',   attending:0, avatars:['MA'] },
+  { id:34, portfolio:'VERGENCE',     title:'Social Gathering — BBQ Rooftop', date:'2026-06-26', location:'Vergence HQ Rooftop',    spots:0, type:'Social',   attending:0, avatars:['VH'] },
+  { id:35, portfolio:'VERGENCE',     title:'Ember — Investor Event',          date:'2026-08-15', location:'TBD',                   spots:0, type:'Customer', attending:0, avatars:['EM'] },
+  { id:36, portfolio:'VERGENCE',     title:'Social Gathering — BBQ Rooftop', date:'2026-08-21', location:'Vergence HQ Rooftop',    spots:0, type:'Social',   attending:0, avatars:['VH'] },
+  { id:37, portfolio:'STAFFER',      title:'Staffer Launch Party',            date:'2026-08-28', location:'Vergence HQ Rooftop 7F', spots:0, type:'Social',  attending:0, avatars:['ST'] },
+  { id:38, portfolio:'MARKETER.COM', title:'Shopify Event',                   date:'2026-09-17', location:'Oslo',                   spots:0, type:'Customer', attending:0, avatars:['SH'] },
+  { id:39, portfolio:'VERGENCE',     title:'Social Gathering — Beer & Pizza', date:'2026-09-25', location:'Vergence HQ',            spots:0, type:'Social',   attending:0, avatars:['VH'] },
+  { id:40, portfolio:'VERGENCE',     title:'Vergence Annual Halloween Party', date:'2026-10-30', location:'Vergence HQ',            spots:0, type:'Social',   attending:0, avatars:['HW'] },
+  { id:41, portfolio:'VERGENCE',     title:'Vera Event',                      date:'2026-11-15', location:'TBD',                   spots:0, type:'Customer', attending:0, avatars:['VE'] },
+  { id:42, portfolio:'VERGENCE',     title:'Oslo Clojure Event',              date:'2026-12-03', location:'Oslo',                   spots:0, type:'Learning', attending:0, avatars:['CL'] },
+  { id:43, portfolio:'VERGENCE',     title:'Clojure Days + Christmas Party',  date:'2026-12-04', location:'Vergence HQ',            spots:0, type:'Social',   attending:0, avatars:['CL'] },
+  { id:44, portfolio:'VERGENCE',     title:'Social Gathering — Christmas',    date:'2026-12-18', location:'Vergence HQ',            spots:0, type:'Social',   attending:0, avatars:['VH'] },
+  { id:45, portfolio:'VERGENCE',     title:'Christmas Party',                 date:'2026-12-19', location:'Høymagasinet',           spots:0, type:'Social',   attending:0, avatars:['CP'] },
+];
+
+// Registration log: { eventId, name, email, company, comment, time }
+let registrationLog = [];
+
+let nextId = 200;
+let activePortfolioFilter = 'ALL';
+let activeTypeFilter = null;
+let editingId = null;
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function daysUntil(dateStr) {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const d = new Date(dateStr);
+  return Math.round((d - now) / 86400000);
+}
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00');
+  return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }).toUpperCase();
+}
+
+function formatTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('no-NO', { day:'numeric', month:'short' }) + ' ' +
+    String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function renderFilters() {
+  const el = document.getElementById('filters');
+  let h = '';
+  ['ALL', ...PORTFOLIOS].forEach(p => {
+    const active = activePortfolioFilter === p ? 'active' : '';
+    h += `<button class="filter-btn ${active}" onclick="setPortfolioFilter('${p}')">${p}</button>`;
+  });
+  h += `<div class="filter-divider"></div>`;
+  TYPES.forEach(t => {
+    const active = activeTypeFilter === t ? 'active' : '';
+    const col = TYPE_COLORS[t];
+    h += `<button class="filter-btn ${active}" onclick="setTypeFilter('${t}')">
+      <span class="filter-dot" style="background:${col}"></span>${t}
+    </button>`;
+  });
+  el.innerHTML = h;
+}
+
+function renderSections() {
+  const now = new Date(); now.setHours(0,0,0,0);
+  let filtered = events.filter(e => {
+    const pMatch = activePortfolioFilter === 'ALL' || e.portfolio === activePortfolioFilter;
+    const tMatch = !activeTypeFilter || e.type === activeTypeFilter;
+    return pMatch && tMatch;
+  });
+
+  const upcoming = filtered.filter(e => new Date(e.date + 'T12:00:00') >= now)
+    .sort((a,b) => new Date(a.date) - new Date(b.date));
+  const past = filtered.filter(e => new Date(e.date + 'T12:00:00') < now)
+    .sort((a,b) => new Date(b.date) - new Date(a.date));
+
+  const el = document.getElementById('eventSections');
+  let html = '';
+
+  if (!upcoming.length && !past.length) {
+    el.innerHTML = `<div class="empty">Ingen eventer matcher filteret.</div>`;
+    return;
+  }
+
+  if (upcoming.length) {
+    html += `
+      <div class="section">
+        <div class="section-header">
+          <div class="section-line" style="background:#c8d4c0"></div>
+          <span class="section-title">UPCOMING EVENTS</span>
+          <span class="section-count">${upcoming.length} events</span>
+        </div>
+        <div class="events-grid">
+          ${upcoming.map(e => renderCard(e, PORTFOLIO_COLORS[e.portfolio], false)).join('')}
+        </div>
+      </div>`;
+  }
+
+  if (past.length) {
+    html += `
+      <div class="section">
+        <div class="section-header">
+          <div class="section-line" style="background:#2a2a26"></div>
+          <span class="section-title" style="color:var(--muted)">PAST EVENTS</span>
+          <span class="section-count">${past.length} events</span>
+        </div>
+        <div class="events-grid">
+          ${past.map(e => renderCard(e, PORTFOLIO_COLORS[e.portfolio], true)).join('')}
+        </div>
+      </div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+function renderCard(e, pc, isPast) {
+  const days = daysUntil(e.date);
+  let countdown = isPast
+    ? (Math.abs(days) === 0 ? 'i dag' : Math.abs(days) === 1 ? '1 dag siden' : `${Math.abs(days)} dager siden`)
+    : (days === 0 ? 'i dag' : days === 1 ? 'om 1 dag' : `om ${days} dager`);
+
+  const typeColor = isPast ? '#3a3a36' : (TYPE_COLORS[e.type] || '#aaa');
+  const avatarHtml = e.avatars.slice(0,5).map(a => `<div class="avatar">${a}</div>`).join('');
+  const spotsText = e.spots ? `<span>${e.spots} spots</span>` : '';
+  const cardOpacity = isPast ? 'opacity:0.38;' : '';
+  const pc_color = pc.accent;
+  const badge = `<span style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.14em;color:${pc_color};text-transform:uppercase;border:1px solid ${pc_color}33;padding:2px 7px;border-radius:3px;">${e.portfolio}</span>`;
+  const regCount = registrationLog.filter(r => r.eventId === e.id).length;
+  const regBadge = regCount > 0 ? `<span style="font-family:'DM Mono',monospace;font-size:9px;color:#4ade80;letter-spacing:0.1em;">${regCount} reg.</span>` : '';
+
+  return `
+    <div class="event-card" data-id="${e.id}" style="${cardOpacity}border-left:2px solid ${isPast ? '#2a2a26' : pc_color}40;">
+      <div class="card-edit-actions">
+        <button class="btn-icon" onclick="editEvent(${e.id})" title="Edit">✎</button>
+        <button class="btn-icon delete" onclick="deleteEvent(${e.id})" title="Delete">✕</button>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="card-type" style="color:${typeColor}">
+              <span class="type-dot" style="background:${typeColor}"></span>${e.type}
+            </div>
+            ${badge}
+            ${regBadge}
+          </div>
+          <span class="card-countdown" style="color:var(--muted)">${countdown}</span>
+        </div>
+        <div class="card-date">${formatDate(e.date)}</div>
+        <div class="card-title">${e.title}</div>
+        <div class="card-location">${e.location} ${spotsText}</div>
+        <div class="card-attendees">
+          <div class="avatars">${avatarHtml}</div>
+          <span class="attending-count">${e.attending} attending</span>
+        </div>
+        <div class="card-spacer"></div>
+      </div>
+      ${isPast ? '' : `
+      <div class="card-actions" style="margin-top:12px;">
+        <button class="btn-signup" style="background:${pc.signup};color:${pc.text}" onclick="openSignup(${e.id})">Sign Up</button>
+        <button class="btn-invite-card" onclick="openInviteModal(${e.id})">✉ Inviter</button>
+        <button class="btn-info-card" onclick="openInfoModal(${e.id})" title="Info">ℹ︎${e.info ? '<span class=\'info-dot\'></span>' : ''}</button>
+      </div>`}
+    </div>`;
+}
+
+// ── INFO MODAL ────────────────────────────────────────────────────────────────
+let infoEventId = null;
+
+function openInfoModal(id) {
+  const e = events.find(x => x.id === id);
+  if (!e) return;
+  infoEventId = id;
+  document.getElementById('infoModalTitle').textContent = e.title;
+  document.getElementById('infoModalMeta').textContent = formatDate(e.date) + '  ·  ' + e.location;
+  document.getElementById('infoModalText').value = e.info || '';
+  document.getElementById('infoOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('infoModalText').focus(), 100);
+}
+
+function closeInfoModal() {
+  document.getElementById('infoOverlay').classList.remove('open');
+  infoEventId = null;
+  render();
+}
+
+function saveInfoFromModal() {
+  const e = events.find(x => x.id === infoEventId);
+  if (e) e.info = document.getElementById('infoModalText').value;
+}
+
+function render() {
+  renderFilters();
+  renderSections();
+  document.getElementById('regCount').textContent = registrationLog.length;
+}
+
+// ── FILTERS ───────────────────────────────────────────────────────────────────
+function setPortfolioFilter(p) { activePortfolioFilter = p; render(); }
+function setTypeFilter(t) { activeTypeFilter = activeTypeFilter === t ? null : t; render(); }
+
+// ── REGISTRATIONS LIST ────────────────────────────────────────────────────────
+function openRegistrations() {
+  document.getElementById('regSearch').value = '';
+  renderRegistrationsList();
+  document.getElementById('regOverlay').classList.add('open');
+}
+
+function closeRegistrations() {
+  document.getElementById('regOverlay').classList.remove('open');
+}
+
+function renderRegistrationsList() {
+  const q = document.getElementById('regSearch').value.toLowerCase();
+  const el = document.getElementById('regListContent');
+
+  // Group by event, only events with registrations (or all if searching)
+  const eventsWithRegs = events.filter(e => {
+    const regs = registrationLog.filter(r => r.eventId === e.id);
+    if (q) {
+      return regs.some(r =>
+        r.name.toLowerCase().includes(q) ||
+        r.email.toLowerCase().includes(q) ||
+        e.title.toLowerCase().includes(q) ||
+        (r.company && r.company.toLowerCase().includes(q))
+      );
+    }
+    return regs.length > 0;
+  }).sort((a,b) => new Date(a.date) - new Date(b.date));
+
+  if (!eventsWithRegs.length) {
+    el.innerHTML = `<div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);padding:20px 0;letter-spacing:0.1em;">
+      ${registrationLog.length === 0 ? 'Ingen påmeldinger ennå.' : 'Ingen treff på søket.'}
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = eventsWithRegs.map(e => {
+    const regs = registrationLog.filter(r => {
+      if (!q) return r.eventId === e.id;
+      return r.eventId === e.id && (
+        r.name.toLowerCase().includes(q) ||
+        r.email.toLowerCase().includes(q) ||
+        e.title.toLowerCase().includes(q) ||
+        (r.company && r.company.toLowerCase().includes(q))
+      );
+    });
+    const pc = PORTFOLIO_COLORS[e.portfolio];
+
+    return `
+      <div class="reg-list-event">
+        <div class="reg-list-event-header">
+          <div>
+            <div class="reg-list-event-title">${e.title}</div>
+            <div class="reg-list-event-meta">${formatDate(e.date)} · ${e.location}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.14em;color:${pc.accent};text-transform:uppercase;border:1px solid ${pc.accent}33;padding:2px 7px;border-radius:3px;">${e.portfolio}</span>
+            <span class="reg-list-count">${regs.length} påmeldt</span>
+          </div>
+        </div>
+        <div class="reg-list-entries">
+          ${regs.map(r => `
+            <div class="reg-entry">
+              <div>
+                <div class="reg-entry-name">${r.name}</div>
+                <div class="reg-entry-detail">${r.email}${r.company ? ' · ' + r.company : ''}${r.comment ? ' · ' + r.comment : ''}</div>
+              </div>
+              <div class="reg-entry-time">${formatTime(r.time)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── SIGNUP ────────────────────────────────────────────────────────────────────
+let signupEventId = null;
+
+function openSignup(id) {
+  const e = events.find(x => x.id === id);
+  if (!e) return;
+  signupEventId = id;
+  document.getElementById('signupEventTitle').textContent = e.title;
+  document.getElementById('signupEventMeta').textContent = formatDate(e.date) + '  ·  ' + e.location;
+  document.getElementById('su_name').value = '';
+  document.getElementById('su_email').value = '';
+  document.getElementById('su_company').value = '';
+  document.getElementById('su_comment').value = '';
+  document.getElementById('signupStatus').style.display = 'none';
+  document.getElementById('signupSubmitBtn').disabled = false;
+  document.getElementById('signupSubmitBtn').textContent = 'Meld meg på';
+  document.getElementById('signupOverlay').classList.add('open');
+}
+
+function closeSignup() {
+  document.getElementById('signupOverlay').classList.remove('open');
+  signupEventId = null;
+}
+
+function submitSignup() {
+  const e = events.find(x => x.id === signupEventId);
+  if (!e) return;
+
+  const name    = document.getElementById('su_name').value.trim();
+  const email   = document.getElementById('su_email').value.trim();
+  const company = document.getElementById('su_company').value.trim();
+  const comment = document.getElementById('su_comment').value.trim();
+
+  if (!name || !email) {
+    showSignupStatus('Fyll inn navn og e-post.', false);
+    return;
+  }
+
+  // Save to local registration log
+  registrationLog.push({ eventId: e.id, name, email, company, comment, time: Date.now() });
+  e.attending++;
+
+  document.getElementById('regCount').textContent = registrationLog.length;
+
+  const btn = document.getElementById('signupSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Påmeldt ✓';
+  showSignupStatus('✓ Du er påmeldt! Vi gleder oss til å se deg.', true);
+
+  render();
+}
+
+function showSignupStatus(msg, success) {
+  const el = document.getElementById('signupStatus');
+  el.style.display = 'block';
+  el.style.background = success ? 'rgba(74,222,128,0.08)' : 'rgba(248,113,113,0.08)';
+  el.style.color = success ? '#4ade80' : '#f87171';
+  el.style.border = `1px solid ${success ? 'rgba(74,222,128,0.2)' : 'rgba(248,113,113,0.2)'}`;
+  el.textContent = msg;
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function openModal(prefill) {
+  editingId = prefill ? prefill.id : null;
+  document.getElementById('modalTitle').textContent = editingId ? 'Edit Event' : 'New Event';
+  document.getElementById('f_title').value = prefill?.title || '';
+  document.getElementById('f_date').value = prefill?.date || '';
+  document.getElementById('f_portfolio').value = prefill?.portfolio || 'VERGENCE';
+  document.getElementById('f_location').value = prefill?.location || '';
+  document.getElementById('f_spots').value = prefill?.spots || '';
+  document.getElementById('f_type').value = prefill?.type || 'Learning';
+  document.getElementById('f_attending').value = prefill?.attending || 0;
+  document.getElementById('f_contactEmail').value = prefill?.contactEmail || '';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  editingId = null;
+}
+
+function saveEvent() {
+  const title = document.getElementById('f_title').value.trim();
+  const date  = document.getElementById('f_date').value;
+  if (!title || !date) { alert('Tittel og dato er påkrevd.'); return; }
+
+  const data = {
+    title, date,
+    portfolio: document.getElementById('f_portfolio').value,
+    location: document.getElementById('f_location').value.trim() || 'TBD',
+    contactEmail: document.getElementById('f_contactEmail').value.trim(),
+    spots: parseInt(document.getElementById('f_spots').value) || 0,
+    type: document.getElementById('f_type').value,
+    attending: parseInt(document.getElementById('f_attending').value) || 0,
+  };
+
+  if (editingId) {
+    const idx = events.findIndex(e => e.id === editingId);
+    if (idx !== -1) events[idx] = { ...events[idx], ...data };
+  } else {
+    const initials = title.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
+    events.push({ id: nextId++, avatars: [initials], ...data });
+  }
+
+  closeModal();
+  render();
+}
+
+function editEvent(id) { const e = events.find(x => x.id === id); if (e) openModal(e); }
+function deleteEvent(id) { if (!confirm('Slette dette eventet?')) return; events = events.filter(e => e.id !== id); render(); }
+
+// ── INVITE ────────────────────────────────────────────────────────────────────
+let inviteEventId = null;
+let inviteEmails  = [];
+
+function openInviteModal(id) {
+  const e = events.find(x => x.id === id);
+  if (!e) return;
+  inviteEventId = id;
+  inviteEmails  = [];
+  document.getElementById('inviteEventName').textContent = e.title;
+  document.getElementById('inviteEventMeta').textContent = formatDate(e.date) + '  ·  ' + e.location;
+  document.getElementById('inviteMessage').value = '';
+  document.getElementById('inviteSender').value = '';
+  document.getElementById('inviteStatus').textContent = '';
+  document.getElementById('inviteStatus').className = 'invite-status';
+  document.getElementById('recipientCount').textContent = '';
+  renderInviteTags();
+  document.getElementById('inviteOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('emailInput').focus(), 100);
+}
+
+function closeInviteModal() {
+  document.getElementById('inviteOverlay').classList.remove('open');
+  inviteEventId = null; inviteEmails = [];
+}
+
+function renderInviteTags() {
+  const area = document.getElementById('tagArea');
+  const input = document.getElementById('emailInput');
+  area.querySelectorAll('.invite-tag').forEach(t => t.remove());
+  inviteEmails.forEach((em, i) => {
+    const tag = document.createElement('div');
+    tag.className = 'invite-tag';
+    tag.innerHTML = em + '<button onclick="removeInviteEmail(' + i + ')">✕</button>';
+    area.insertBefore(tag, input);
+  });
+  updateSendCount();
+}
+
+function removeInviteEmail(i) { inviteEmails.splice(i, 1); renderInviteTags(); }
+
+function handleEmailInput(ev) {
+  const input = document.getElementById('emailInput');
+  if (ev.key === 'Enter' || ev.key === ',') { ev.preventDefault(); addInviteEmail(input.value); }
+  else if (ev.key === 'Backspace' && input.value === '' && inviteEmails.length) { inviteEmails.pop(); renderInviteTags(); }
+}
+
+function addInviteEmail(val) {
+  const input = document.getElementById('emailInput');
+  const em = val.replace(/,/g,'').trim();
+  if (em && em.includes('@') && !inviteEmails.includes(em)) { inviteEmails.push(em); renderInviteTags(); }
+  input.value = '';
+}
+
+function updateSendCount() {
+  const n = inviteEmails.length;
+  document.getElementById('recipientCount').textContent = n === 0 ? '' : n + ' mottaker' + (n > 1 ? 'e' : '') + ' lagt til';
+}
+
+function sendInviteEmails() {
+  const input = document.getElementById('emailInput');
+  if (input.value.trim()) addInviteEmail(input.value);
+  if (!inviteEmails.length) { showInviteStatus('Legg til minst én e-postadresse.', 'error'); return; }
+
+  const e = events.find(x => x.id === inviteEventId);
+  const sender = document.getElementById('inviteSender').value.trim();
+  const msg    = document.getElementById('inviteMessage').value.trim();
+  const signupUrl = window.location.href.split('?')[0] + '?signup=' + e.id;
+  const subject = encodeURIComponent('Du er invitert: ' + e.title);
+  const bodyLines = ['Hei!','','Du er herved invitert til:','','  ' + e.title,'  ' + formatDate(e.date) + '  ·  ' + e.location,''];
+  if (msg) { bodyLines.push(msg,''); }
+  bodyLines.push('Meld deg på her:', signupUrl, '', 'Vi gleder oss til å se deg!');
+  if (sender) bodyLines.push('', '— ' + sender);
+  const body = encodeURIComponent(bodyLines.join('\n'));
+
+  inviteEmails.forEach((em, i) => {
+    setTimeout(() => {
+      window.open('mailto:' + encodeURIComponent(em) + '?subject=' + subject + '&body=' + body + (sender ? '&reply-to=' + encodeURIComponent(sender) : ''), '_blank');
+    }, i * 400);
+  });
+
+  showInviteStatus('✓ Åpner ' + inviteEmails.length + ' e-post(er) i e-postklienten din.', 'success');
+  inviteEmails = [];
+  renderInviteTags();
+}
+
+function showInviteStatus(msg, type) {
+  const el = document.getElementById('inviteStatus');
+  el.textContent = msg;
+  el.className = 'invite-status ' + type;
+}
+
+// ── CLOCK ─────────────────────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const ss = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clockTime').textContent = hh + ':' + mm + ':' + ss;
+  document.getElementById('clockDate').textContent = now.toLocaleDateString('no-NO', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+}
+updateClock();
+setInterval(updateClock, 1000);
+setInterval(() => render(), 60000);
+
+// ── KEYBOARD / OVERLAY CLOSE ──────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeSignup(); closeRegistrations(); closeInviteModal(); closeInfoModal(); }
+});
+['modalOverlay','signupOverlay','regOverlay','inviteOverlay','infoOverlay'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+});
+
+// Auto-open signup if URL has ?signup=ID
+(function() {
+  const id = parseInt(new URLSearchParams(window.location.search).get('signup'));
+  if (id) setTimeout(() => openSignup(id), 300);
+})();
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
